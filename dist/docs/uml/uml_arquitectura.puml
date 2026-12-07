@@ -1,0 +1,125 @@
+@startuml uml_arquitectura
+!pragma layout smetana
+title Proyecto Final INF514 - Arquitectura MVC y capa de datos
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam defaultFontName SansSerif
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "com.sakila.data" {
+    interface "iDatapost<T>" as iDatapost {
+        +post(T) : T
+        +put(T) : T
+        +get() : List<T>
+        +get(int) : T
+        +delete(int) : boolean
+    }
+
+    abstract class "DataContext<T extends ModeloBase>" as DataContext {
+        #conexion : Connection
+        #tabla() : String
+        #claves() : String[]
+        #columnas() : String[]
+        #valores(T) : Map<String,Object>
+        #mapear(ResultSet) : T
+        #validar(T) : void
+        +post(T) : T {final}
+        +put(T) : T {final}
+        +get(int) : T {final}
+        +get() : List<T> {final}
+        +delete(int) : boolean {final}
+    }
+
+    class "15 contextos concretos (final)" as Contextos
+
+    class Conexion {
+        +getInstancia() : Conexion
+        +getConexion() : Connection
+    }
+
+    class Configuracion {
+        +cargar() : Configuracion
+        +guardar(...) : Configuracion
+    }
+
+    class InicializadorBD
+    class ScriptSql
+    class DataException
+}
+
+package "com.sakila.controlers" {
+    abstract class "ControladorBase<T extends ModeloBase>" as ControladorBase {
+        #contexto : DataContext<T>
+        -lista : List<T>
+        +listar() : List<T>
+        +buscar(int) : T
+        +crear(T) : T
+        +actualizar(T) : T
+        +eliminar(int) : boolean
+        +mapaPorId() : Map<Integer,T>
+    }
+
+    class "15 controladores concretos" as Controladores
+}
+
+package "com.sakila.reports" {
+    class ServicioReportes
+    class Tabla
+    class ExportadorCsv
+    class ExportadorJson
+}
+
+package "com.sakila.vista" {
+    class App
+    class MenuPrincipal
+    class MenuCrud
+    class Formulario
+}
+
+iDatapost <|.. DataContext
+DataContext <|-- Contextos
+ControladorBase <|-- Controladores
+ControladorBase --> DataContext : usa
+Conexion ..> Configuracion : lee
+Conexion ..> DataException : lanza
+InicializadorBD ..> ScriptSql : ejecuta
+InicializadorBD ..> Conexion : obtiene
+ServicioReportes --> Controladores : consulta
+ServicioReportes --> Tabla : produce
+Tabla <.. ExportadorCsv : exporta a CSV
+Tabla <.. ExportadorJson : exporta a JSON
+MenuCrud --> ControladorBase : CRUD
+MenuCrud --> Formulario : captura datos
+MenuPrincipal --> Controladores : coordina
+App --> MenuPrincipal : inicia
+
+note right of DataContext
+  Patrón Template Method.
+  Los métodos CRUD son final:
+  ningún hijo puede cambiar la
+  lógica de INSERT, UPDATE,
+  SELECT ni DELETE.
+end note
+
+note bottom of Contextos
+  CountryContext, CityContext, AddressContext,
+  LanguageContext, CategoryContext, ActorContext,
+  FilmContext, FilmActorContext, FilmCategoryContext,
+  StoreContext, StaffContext, CustomerContext,
+  InventoryContext, RentalContext, PaymentContext.
+  Solo implementan tabla(), claves(), columnas(),
+  valores(), mapear(), asignarIdGenerado() y validar().
+end note
+
+note bottom of Controladores
+  CountryController, CityController, AddressController,
+  LanguageController, CategoryController, ActorController,
+  FilmController, FilmActorController, FilmCategoryController,
+  StoreController, StaffController, CustomerController,
+  InventoryController, RentalController, PaymentController.
+  Cada uno administra su List<T> y su HashMap<Integer,T>.
+end note
+
+@enduml

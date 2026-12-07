@@ -1,0 +1,197 @@
+@startuml uml_modelos
+!pragma layout smetana
+title Proyecto Final INF514 - Modelo de clases y relaciones
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam defaultFontName SansSerif
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "com.sakila.models" {
+    abstract class ModeloBase {
+        +getId() : int
+        +getEtiqueta() : String
+        +getEncabezados() : String[]
+        +toFila() : String[]
+        +getLastUpdate() : LocalDateTime
+        +setLastUpdate(LocalDateTime) : void
+    }
+
+    class Country {
+        -countryId : int
+        -country : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class City {
+        -cityId : int
+        -city : String
+        -countryId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class Address {
+        -addressId : int
+        -address : String
+        -district : String
+        -cityId : int
+        -phone : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class Language {
+        -languageId : int
+        -name : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class Category {
+        -categoryId : int
+        -name : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class Actor {
+        -actorId : int
+        -firstName : String
+        -lastName : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class Film {
+        -filmId : int
+        -title : String
+        -releaseYear : Integer
+        -languageId : int
+        -rentalDuration : int
+        -rentalRate : BigDecimal
+        -replacementCost : BigDecimal
+        -rating : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class FilmActor {
+        -actorId : int
+        -filmId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class FilmCategory {
+        -filmId : int
+        -categoryId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class Store {
+        -storeId : int
+        -managerStaffId : int
+        -addressId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class Staff {
+        -staffId : int
+        -firstName : String
+        -lastName : String
+        -addressId : int
+        -storeId : int
+        -active : boolean
+        -username : String
+        -lastUpdate : LocalDateTime
+    }
+
+    class Customer {
+        -customerId : int
+        -storeId : int
+        -firstName : String
+        -lastName : String
+        -addressId : int
+        -documento : String
+        -active : boolean
+        -createDate : LocalDateTime
+        -lastUpdate : LocalDateTime
+    }
+
+    class Inventory {
+        -inventoryId : int
+        -filmId : int
+        -storeId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class Rental {
+        -rentalId : int
+        -rentalDate : LocalDateTime
+        -inventoryId : int
+        -customerId : int
+        -returnDate : LocalDateTime
+        -staffId : int
+        -lastUpdate : LocalDateTime
+    }
+
+    class Payment {
+        -paymentId : int
+        -customerId : int
+        -staffId : int
+        -rentalId : Integer
+        -amount : BigDecimal
+        -paymentDate : LocalDateTime
+        -lastUpdate : LocalDateTime
+    }
+
+    ModeloBase <|-- Country
+    ModeloBase <|-- City
+    ModeloBase <|-- Address
+    ModeloBase <|-- Language
+    ModeloBase <|-- Category
+    ModeloBase <|-- Actor
+    ModeloBase <|-- Film
+    ModeloBase <|-- FilmActor
+    ModeloBase <|-- FilmCategory
+    ModeloBase <|-- Store
+    ModeloBase <|-- Staff
+    ModeloBase <|-- Customer
+    ModeloBase <|-- Inventory
+    ModeloBase <|-- Rental
+    ModeloBase <|-- Payment
+}
+
+Country "1" --> "*" City : tiene
+City "1" --> "*" Address : tiene
+Address "1" --> "*" Store : ubica
+Address "1" --> "*" Staff : vive en
+Address "1" --> "*" Customer : vive en
+Store "1" --> "*" Staff : emplea
+Store "1" --> "*" Customer : atiende
+Store "1" --> "*" Inventory : posee
+Language "1" --> "*" Film : idioma
+Film "1" --> "*" Inventory : copias
+Film "1" --> "*" FilmActor : reparto
+Actor "1" --> "*" FilmActor : participa
+Film "1" --> "*" FilmCategory : clasifica
+Category "1" --> "*" FilmCategory : agrupa
+Customer "1" --> "*" Rental : renta
+Inventory "1" --> "*" Rental : se presta
+Staff "1" --> "*" Rental : registra
+Rental "1" --> "*" Payment : cobra
+Customer "1" --> "*" Payment : paga
+Staff "1" --> "*" Payment : recibe
+
+note bottom of ModeloBase
+  Superclase abstracta de los 15 modelos.
+  Implementa el contrato común que usan
+  las listas genéricas y los reportes.
+end note
+
+note right of FilmActor
+  Clave primaria compuesta:
+  (actor_id, film_id)
+end note
+
+note right of FilmCategory
+  Clave primaria compuesta:
+  (film_id, category_id)
+end note
+
+@enduml
